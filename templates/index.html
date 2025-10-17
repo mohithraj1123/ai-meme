@@ -1,0 +1,191 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>AI Context Meme Generator</title>
+    <link rel="stylesheet" href="statics/style.css">
+    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+</head>
+<body>
+    <div class="container">
+        <header>
+            <h1>🎭 AI Context-Aware Meme Generator</h1>
+            <p class="subtitle">Powered by Custom AI Logic • Real-time Context Analysis</p>
+        </header>
+
+        <div class="main-content">
+            <div class="input-section">
+                <h2>Describe Your Situation</h2>
+                <p class="instruction">Our AI will analyze your text and generate the perfect meme</p>
+                
+                <form action="/generate" method="post" class="meme-form">
+                    <div class="input-group">
+                        <textarea name="situation" placeholder="e.g., I have 3 exams tomorrow but I'm watching Netflix instead of studying..." required>{{ situation if situation }}</textarea>
+                    </div>
+                    <button type="submit" class="generate-btn">
+                        <span class="btn-text">🎨 Generate AI Meme</span>
+                        <div class="btn-loading" style="display: none;">
+                            <div class="spinner"></div>
+                            AI is analyzing...
+                        </div>
+                    </button>
+                </form>
+            </div>
+
+            {% if success %}
+            <div class="result-section">
+                <div class="meme-result">
+                    <h2>🎉 Your AI-Generated Meme!</h2>
+                    
+                    <div class="meme-display">
+                        {% if meme_url %}
+                        <div class="meme-image">
+                            <img src="{{ meme_url }}" alt="AI Generated Meme">
+                        </div>
+                        {% else %}
+                        <div class="demo-meme">
+                            <div class="meme-placeholder">
+                                <div class="meme-top-text">{{ analysis.top_text }}</div>
+                                <div class="meme-image-placeholder">
+                                    [Meme Template: {{ analysis.template_name }}]
+                                </div>
+                                <div class="meme-bottom-text">{{ analysis.bottom_text }}</div>
+                            </div>
+                            <p class="demo-note">🔒 Connect Imgflip API for actual image generation</p>
+                        </div>
+                        {% endif %}
+                    </div>
+                    
+                    <div class="ai-analysis">
+                        <h3>🧠 AI Analysis Report</h3>
+                        <div class="analysis-grid">
+                            <div class="analysis-card">
+                                <div class="analysis-icon">🔍</div>
+                                <div class="analysis-content">
+                                    <strong>Context Detection</strong>
+                                    <span class="analysis-value">{{ analysis.detected_context | join(', ') }}</span>
+                                </div>
+                            </div>
+                            
+                            <div class="analysis-card">
+                                <div class="analysis-icon">💭</div>
+                                <div class="analysis-content">
+                                    <strong>AI-Generated Captions</strong>
+                                    <span class="analysis-value">"{{ analysis.top_text }}"<br>"{{ analysis.bottom_text }}"</span>
+                                </div>
+                            </div>
+                            
+                            <div class="analysis-card">
+                                <div class="analysis-icon">🎯</div>
+                                <div class="analysis-content">
+                                    <strong>Selected Template</strong>
+                                    <span class="analysis-value">{{ analysis.template_name }}<br><small>{{ analysis.template_format }} format</small></span>
+                                </div>
+                            </div>
+                            
+                            <div class="analysis-card">
+                                <div class="analysis-icon">📊</div>
+                                <div class="analysis-content">
+                                    <strong>AI Confidence</strong>
+                                    <span class="analysis-value">
+                                        <div class="confidence-bar">
+                                            <div class="confidence-fill" ></div>
+                                        </div>
+                                        {{ analysis.ai_confidence }}%
+                                    </span>
+                                </div>
+                            </div>
+                        </div>
+                        
+                        <div class="user-input-review">
+                            <strong>Your Input:</strong>
+                            <p>"{{ situation }}"</p>
+                        </div>
+                    </div>
+                </div>
+                
+                <div class="action-buttons">
+                    <a href="/" class="btn-secondary">🔄 Generate Another</a>
+                    {% if not meme_url %}
+                    <button onclick="showApiInstructions()" class="btn-info">🔧 Setup API</button>
+                    {% endif %}
+                </div>
+            </div>
+            {% endif %}
+
+            {% if error %}
+            <div class="error-section">
+                <div class="error-message">
+                    <h3>❌ Error</h3>
+                    <p>{{ error }}</p>
+                </div>
+            </div>
+            {% endif %}
+
+            <div class="info-section">
+                <h3>🚀 How Our Custom AI Works</h3>
+                <div class="features">
+                    <div class="feature">
+                        <div class="feature-icon">🧠</div>
+                        <h4>Context Detection</h4>
+                        <p>Analyzes your text to understand academic, social, or stress contexts using pattern recognition</p>
+                    </div>
+                    <div class="feature">
+                        <div class="feature-icon">💭</div>
+                        <h4>Intelligent Captioning</h4>
+                        <p>Generates relevant, humorous captions based on detected context and your specific words</p>
+                    </div>
+                    <div class="feature">
+                        <div class="feature-icon">🎯</div>
+                        <h4>Template Matching</h4>
+                        <p>Selects perfect meme templates that match your situation using AI decision algorithms</p>
+                    </div>
+                    <div class="feature">
+                        <div class="feature-icon">📊</div>
+                        <h4>Confidence Scoring</h4>
+                        <p>Provides transparent AI confidence levels showing how sure our AI is about its choices</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <footer>
+            <p>Built with Custom AI Logic • Flask Backend • Ready for Submission</p>
+        </footer>
+    </div>
+
+    <script>
+        document.querySelector('.meme-form').addEventListener('submit', function() {
+            const btn = this.querySelector('.generate-btn');
+            const btnText = btn.querySelector('.btn-text');
+            const btnLoading = btn.querySelector('.btn-loading');
+            
+            btnText.style.display = 'none';
+            btnLoading.style.display = 'flex';
+            btn.disabled = true;
+        });
+
+        function showApiInstructions() {
+            alert('To enable actual meme generation:\n1. Go to imgflip.com/api\n2. Get free API credentials\n3. Update app.py with your username/password\n4. Restart the application');
+        }
+
+        // Demo input suggestions
+        const suggestions = [
+            "I have three exams tomorrow but I'm watching Netflix",
+            "My roommate ate my food without asking",
+            "The wifi is so slow during online classes",
+            "I stayed up all night coding this project"
+        ];
+
+        let currentSuggestion = 0;
+        const textarea = document.querySelector('textarea');
+        
+        // Rotate suggestions every 3 seconds
+        setInterval(() => {
+            textarea.placeholder = suggestions[currentSuggestion];
+            currentSuggestion = (currentSuggestion + 1) % suggestions.length;
+        }, 3000);
+    </script>
+</body>
+</html>
